@@ -2957,7 +2957,7 @@ export function renderSidePanel(state, mode) {
 }
 
 export function renderResult(refs, result, state, handlers) {
-  const meta = MODE_META[result.mode];
+  const meta = MODE_META[result.mode] || MODE_META.circuit;
   const visual = getModeVisual(result.mode);
   const percent = Math.round(result.accuracy * 100);
   const status = percent >= 85 ? "good" : percent >= 60 ? "warn" : "bad";
@@ -2999,8 +2999,8 @@ export function renderResult(refs, result, state, handlers) {
   const domainGains = Object.entries(meta.domainWeights || {})
     .sort((a, b) => b[1] - a[1])
     .map(([dk, weight]) => {
-      const dm = DOMAIN_META[dk] || { label: dk };
-      const pts = Math.max(1, Math.round(result.xp * weight * 0.25));
+      const dm = DOMAINS.find((d) => d.id === dk) || { label: MODE_LABEL_FOR_DOMAIN[dk] || dk };
+      const pts = Math.max(1, Math.round((result.xp || 20) * weight * 0.25));
       return `<span class="rbi-chip"><strong>${escapeHtml(dm.label)}</strong><em>+${pts}</em></span>`;
     })
     .join("");

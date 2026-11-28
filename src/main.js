@@ -196,7 +196,7 @@ function bindGlobalEvents() {
   document.querySelectorAll(".sidenav-item, .bn-item, .brand-home-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
       const route = btn.dataset.route;
-      if (route) router.navigate(route);
+      if (route) router.navigate(route, null, Boolean(activeDrill || drillPhase));
     });
   });
   document.querySelector("#qlTrigger")?.addEventListener("click", () => toggleQuickLaunch());
@@ -479,7 +479,11 @@ function onRoute(route, param = null) {
   currentRoute = route;
   setActiveNavRoute(route);
 
-  if (activeDrill && drillPhase === "running") abortDrill();
+  if (activeDrill && drillPhase === "running") {
+    if (abortController) abortController.abort();
+    clearTaskInternals();
+    if (fsActive) exitFullscreenFocus();
+  }
   activeDrill = null;
   drillPhase = null;
   circuitActive = false;
@@ -695,7 +699,7 @@ function openDrill(mode) {
       }
       beginRound(mode);
     },
-    back: () => router.navigate("drills"),
+    back: () => router.navigate("drills", null, true),
   });
 }
 
@@ -732,10 +736,11 @@ function beginRound(mode) {
 
 function abortDrill() {
   if (abortController) abortController.abort();
+  clearTaskInternals();
   drillPhase = null;
   activeDrill = null;
   if (fsActive) exitFullscreenFocus();
-  router.navigate("drills");
+  router.navigate("drills", null, true);
 }
 
 function finishRound(result) {
@@ -801,8 +806,8 @@ function finishRound(result) {
       if (circuitActive) runNextCircuit();
       else beginRound(result.mode);
     },
-    toDrills: () => router.navigate("drills"),
-    toCenter: () => router.navigate("center"),
+    toDrills: () => router.navigate("drills", null, true),
+    toCenter: () => router.navigate("center", null, true),
     openMode: (mode) => openDrill(mode),
     saveReflection: ({ mode, text, accuracy }) => {
       store.set((s) => ({

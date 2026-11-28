@@ -111,6 +111,14 @@ const MODE_DRILL_ART = {
   circuit: "speed-wave",
   reaction: "speed-wave",
   stopsig: "speed-wave",
+  dsst: "speed-wave",
+  chrono: "speed-wave",
+  tower: "logic-prism",
+  rulehunt: "logic-prism",
+  qpattern: "logic-prism",
+  evault: "recall-crystal",
+  synpath: "spatial-grid",
+  orbit: "focus-reticle",
   stim: "recall-crystal",
 };
 

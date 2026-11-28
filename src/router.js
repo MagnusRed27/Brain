@@ -18,14 +18,14 @@ function parseHashFull() {
 export function createRouter({ onChange }) {
   let current = parseHashFull();
 
-  function navigate(route, param = null) {
+  function navigate(route, param = null, force = false) {
     if (!ROUTES.includes(route)) route = "center";
     const target = param ? `#/${route}/${param}` : `#/${route}`;
     if (window.location.hash !== target) {
       window.location.hash = target;
       return;
     }
-    if (route === current.route && param === current.param) return;
+    if (!force && route === current.route && param === current.param) return;
     current = { route, param };
     onChange(route, param);
   }
